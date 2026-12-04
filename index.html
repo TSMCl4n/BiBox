@@ -1,0 +1,237 @@
+!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meine Button-Sammlung</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* Formular-Bereich zum Erstellen */
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+            max-width: 650px;
+            width: 100%;
+        }
+
+        input[type="text"] {
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        input[type="color"] {
+            border: none;
+            width: 45px;
+            height: 40px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+        }
+
+        .btn-add {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-add:hover {
+            background-color: #218838;
+        }
+
+        /* Bereich für die erstellten Buttons */
+        .buttons-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        /* Ein einzelner Button-Container */
+        .btn-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Der Link-Button */
+        .link-btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.1s, box-shadow 0.1s;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+            min-width: 120px;
+        }
+
+        .link-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Der Löschen-Knopf (X) */
+        .delete-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff4757;
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #e84118;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Meine Buttons</h1>
+
+    <!-- Eingabeformular -->
+    <div class="form-container">
+        <input type="text" id="btnName" placeholder="Button Name (z. B. YouTube)" required>
+        <input type="text" id="btnUrl" placeholder="URL (z. B. youtube.com)" required>
+        <input type="color" id="btnColor" value="#4285F4" title="Farbe wählen">
+        <button class="btn-add" onclick="addNewButton()">Hinzufügen</button>
+    </div>
+
+    <!-- Hier landen die Buttons -->
+    <div class="buttons-grid" id="buttonsGrid"></div>
+
+    <script>
+        // Standardmäßig Google anlegen, falls noch nichts gespeichert ist
+        const defaultButtons = [
+            { id: 1, name: "Google", url: "https://www.google.com", color: "#4285F4" }
+        ];
+
+        // Buttons aus dem lokalen Speicher laden
+        let buttons = JSON.parse(localStorage.getItem('myCustomButtons')) || defaultButtons;
+
+        // Beim ersten Start alle Buttons zeichnen
+        renderButtons();
+
+        function renderButtons() {
+            const grid = document.getElementById('buttonsGrid');
+            grid.innerHTML = ''; // Vorherige leeren
+
+            buttons.forEach(btn => {
+                // Wrapper für Button + Löschen-Kreuz
+                const wrapper = document.createElement('div');
+                wrapper.className = 'btn-wrapper';
+
+                // Der Hauptbutton
+                const mainBtn = document.createElement('button');
+                mainBtn.className = 'link-btn';
+                mainBtn.innerText = btn.name;
+                mainBtn.style.backgroundColor = btn.color;
+                mainBtn.onclick = () => window.open(btn.url, '_blank'); // Öffnet den Link in neuem Tab
+
+                // Der Löschen-Knopf
+                const delBtn = document.createElement('button');
+                delBtn.className = 'delete-btn';
+                delBtn.innerHTML = '&times;';
+                delBtn.title = 'Löschen';
+                delBtn.onclick = () => deleteButton(btn.id);
+
+                wrapper.appendChild(mainBtn);
+                wrapper.appendChild(delBtn);
+                grid.appendChild(wrapper);
+            });
+        }
+
+        function addNewButton() {
+            const nameInput = document.getElementById('btnName');
+            const urlInput = document.getElementById('btnUrl');
+            const colorInput = document.getElementById('btnColor');
+
+            const name = nameInput.value.trim();
+            let url = urlInput.value.trim();
+            const color = colorInput.value;
+
+            if (!name || !url) {
+                alert("Bitte gib einen Namen und eine URL ein!");
+                return;
+            }
+
+            // Falls jemand z.B. nur "google.com" statt "https://google.com" eingibt
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+
+            const newBtn = {
+                id: Date.now(), // Eindeutige ID anhand der aktuellen Zeit
+                name: name,
+                url: url,
+                color: color
+            };
+
+            buttons.push(newBtn);
+            saveAndRender();
+
+            // Eingabefelder leeren
+            nameInput.value = '';
+            urlInput.value = '';
+        }
+
+        function deleteButton(id) {
+            buttons = buttons.filter(btn => btn.id !== id);
+            saveAndRender();
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('myCustomButtons', JSON.stringify(buttons));
+            renderButtons();
+        }
+    </script>
+</body>
+</html>
